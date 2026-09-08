@@ -21,7 +21,6 @@
         .code-font {
             font-family: 'JetBrains Mono', monospace;
         }
-        /* Custom Scrollbar */
         ::-webkit-scrollbar {
             width: 6px;
             height: 6px;
@@ -36,7 +35,6 @@
         ::-webkit-scrollbar-thumb:hover {
             background: #4f46e5;
         }
-        /* Line Number Editor Styling */
         .editor-container {
             position: relative;
             display: flex;
@@ -72,15 +70,14 @@
 <body class="bg-gray-950 text-gray-100 h-screen w-screen overflow-hidden flex flex-col justify-between antialiased selection:bg-indigo-600 selection:text-white">
 
     <header class="bg-gray-900 border-b border-gray-800 px-3 py-2 flex items-center justify-between shrink-0 z-20 gap-2">
-        
         <!-- Left: File Badge & Status -->
-        <div class="flex items-center space-x-2.5 min-w-0">
+        <div class="flex items-center space-x-2 min-w-0">
             <div class="bg-indigo-600 text-white p-1.5 rounded-lg flex items-center justify-center shrink-0 shadow">
                 <i class="fa-solid fa-code text-xs"></i>
             </div>
             <div class="min-w-0">
                 <div class="flex items-center gap-1.5">
-                    <span id="currentFileName" class="text-xs font-semibold text-gray-200 truncate max-w-[120px] sm:max-w-[200px]">ยังไม่ได้เลือกไฟล์</span>
+                    <span id="currentFileName" class="text-xs font-semibold text-gray-200 truncate max-w-[100px] sm:max-w-[160px]">ยังไม่ได้เลือกไฟล์</span>
                     <button onclick="toggleFavoriteCurrentFile()" title="บันทึกเป็นรายการโปรด" class="text-gray-500 hover:text-amber-400 transition text-xs">
                         <i class="fa-regular fa-star" id="starIcon"></i>
                     </button>
@@ -89,17 +86,17 @@
             </div>
         </div>
 
-        <!-- Center: Minimal Mode Switcher -->
+        <!-- Center: Mode Switcher -->
         <div class="flex items-center bg-gray-950 p-1 rounded-xl border border-gray-800 shrink-0">
             <button id="btnModePreview" onclick="switchMainMode('preview')" 
-                    class="px-3 py-1 rounded-lg text-xs font-medium transition bg-indigo-600 text-white shadow flex items-center gap-1.5">
+                    class="px-2.5 py-1 rounded-lg text-xs font-medium transition bg-indigo-600 text-white shadow flex items-center gap-1">
                 <i class="fa-solid fa-eye text-xs"></i>
-                <span class="hidden sm:inline">พรีวิวหน้าเว็บ</span>
+                <span class="hidden sm:inline">พรีวิว</span>
             </button>
             <button id="btnModeCode" onclick="switchMainMode('code')" 
-                    class="px-3 py-1 rounded-lg text-xs font-medium transition text-gray-400 hover:text-gray-200 flex items-center gap-1.5">
-                <i class="fa-solid fa-code text-xs"></i>
-                <span class="hidden sm:inline">แก้ไขโค้ด</span>
+                    class="px-2.5 py-1 rounded-lg text-xs font-medium transition text-gray-400 hover:text-gray-200 flex items-center gap-1">
+                <i class="fa-solid fa-pen-to-square text-xs"></i>
+                <span class="hidden sm:inline">โค้ด</span>
             </button>
         </div>
 
@@ -107,9 +104,9 @@
         <div class="flex items-center space-x-1.5 shrink-0">
             <input type="file" id="fileInput" accept=".html,.htm" class="hidden" onchange="handleFileSelect(event)">
             
-            <!-- Open File -->
+            <!-- Open File Button -->
             <button onclick="document.getElementById('fileInput').click()" 
-                    title="เปิดไฟล์ HTML ในเครื่อง"
+                    title="เปิดไฟล์ HTML"
                     class="bg-gray-800 hover:bg-gray-700 text-gray-200 border border-gray-700 px-2.5 py-1.5 rounded-lg text-xs font-medium transition flex items-center gap-1.5 active:scale-95">
                 <i class="fa-solid fa-folder-open text-amber-400"></i>
                 <span class="hidden md:inline">เปิดไฟล์</span>
@@ -117,7 +114,7 @@
 
             <!-- Favorites Drawer Button -->
             <button onclick="toggleFavoritesDrawer()" 
-                    title="รายการโปรดที่บันทึกไว้"
+                    title="รายการโปรด"
                     class="bg-gray-800 hover:bg-gray-700 text-amber-300 border border-gray-700 px-2.5 py-1.5 rounded-lg text-xs font-medium transition flex items-center gap-1.5 relative active:scale-95">
                 <i class="fa-solid fa-star"></i>
                 <span class="hidden lg:inline">รายการโปรด</span>
@@ -126,10 +123,10 @@
 
             <!-- Save Modified File -->
             <button onclick="saveModifiedFile()" 
-                    title="บันทึกไฟล์ (ชื่อเดิม + แก้ไข)"
+                    title="บันทึกไฟล์ (แก้ไข)"
                     class="bg-emerald-600 hover:bg-emerald-500 text-white px-2.5 py-1.5 rounded-lg text-xs font-medium transition flex items-center gap-1.5 shadow active:scale-95">
                 <i class="fa-solid fa-floppy-disk"></i>
-                <span class="hidden sm:inline">บันทึกไฟล์</span>
+                <span class="hidden sm:inline">บันทึก</span>
             </button>
         </div>
     </header>
@@ -145,27 +142,58 @@
 
         <!-- 1. PREVIEW PANE -->
         <div id="previewPane" class="w-full h-full flex flex-col bg-gray-950 overflow-hidden relative">
-            <!-- Floating Quick Bar for Preview Mode -->
+            <!-- Quick Subbar -->
             <div class="bg-gray-900/90 backdrop-blur border-b border-gray-800 px-3 py-1.5 flex items-center justify-between shrink-0 text-xs">
+                <span class="text-gray-400 flex items-center gap-1 text-[11px]">
+                    <i class="fa-solid fa-globe text-indigo-400"></i> พรีวิวหน้าเว็บ (เลื่อนขึ้น-ลงได้อิสระ)
+                </span>
                 <div class="flex items-center space-x-2">
-                    <span class="text-gray-400 flex items-center gap-1">
-                        <i class="fa-solid fa-globe text-indigo-400"></i> โหมดพรีวิวหน้าเว็บ (เลื่อนขึ้น-ลงได้อิสระ)
-                    </span>
-                </div>
-                <div class="flex items-center space-x-2">
-                    <button onclick="refreshPreview()" title="รีเฟรช" class="text-gray-400 hover:text-white px-2 py-1 rounded transition">
+                    <button onclick="refreshPreview()" title="รีเฟรช" class="text-gray-400 hover:text-white px-2 py-1 rounded transition text-[11px]">
                         <i class="fa-solid fa-rotate-right"></i> รีเฟรช
                     </button>
                     <button onclick="openTrueFullscreenPreview()" 
-                            class="bg-indigo-600 hover:bg-indigo-500 text-white px-3 py-1 rounded-lg font-medium shadow flex items-center gap-1.5 transition active:scale-95">
+                            class="bg-indigo-600 hover:bg-indigo-500 text-white px-3 py-1 rounded-lg font-medium shadow flex items-center gap-1.5 transition active:scale-95 text-[11px]">
                         <i class="fa-solid fa-expand"></i>
                         <span>เปิดเต็มจอแบบเบราว์เซอร์</span>
                     </button>
                 </div>
             </div>
 
-            <!-- Scrollable Iframe Container -->
-            <div class="flex-1 w-full bg-white overflow-y-auto relative">
+            <!-- Scrollable Iframe Container / Welcome State -->
+            <div class="flex-1 w-full bg-white overflow-y-auto relative flex flex-col">
+                <!-- Welcome Screen Overlay with 2 Choice Cards -->
+                <div id="welcomeOverlay" class="absolute inset-0 bg-gray-950 flex flex-col items-center justify-center p-4 z-10 text-center">
+                    <div class="max-w-md w-full bg-gray-900 border border-gray-800 p-6 rounded-2xl shadow-2xl flex flex-col items-center">
+                        <div class="w-16 h-16 bg-indigo-600/20 border border-indigo-500/30 rounded-2xl flex items-center justify-center text-indigo-400 text-2xl mb-4 shadow-inner">
+                            <i class="fa-solid fa-code"></i>
+                        </div>
+                        <h2 class="text-base font-bold text-gray-100 mb-1">HTML Offline Viewer & Editor</h2>
+                        <p class="text-xs text-gray-400 mb-6">เลือกวิธีเริ่มต้นใช้งานด้านล่างนี้ได้เลยครับ</p>
+                        
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full">
+                            <!-- Option 1: Open Local File -->
+                            <button onclick="document.getElementById('fileInput').click()" 
+                                    class="bg-gray-800 hover:bg-gray-700 border border-gray-700 p-3.5 rounded-xl text-left transition flex flex-col gap-1 active:scale-95 group">
+                                <div class="flex items-center space-x-2 text-amber-400">
+                                    <i class="fa-solid fa-folder-open text-sm"></i>
+                                    <span class="text-xs font-semibold text-gray-200 group-hover:text-amber-300">เปิดไฟล์ในเครื่อง</span>
+                                </div>
+                                <span class="text-[10px] text-gray-400">เลือกไฟล์ .html จากอุปกรณ์</span>
+                            </button>
+
+                            <!-- Option 2: Paste HTML Code -->
+                            <button onclick="openPasteModal()" 
+                                    class="bg-gray-800 hover:bg-gray-700 border border-gray-700 p-3.5 rounded-xl text-left transition flex flex-col gap-1 active:scale-95 group">
+                                <div class="flex items-center space-x-2 text-emerald-400">
+                                    <i class="fa-solid fa-paste text-sm"></i>
+                                    <span class="text-xs font-semibold text-gray-200 group-hover:text-emerald-300">วางโค้ด HTML</span>
+                                </div>
+                                <span class="text-[10px] text-gray-400">คัดลอกโค้ดมาวางพรีวิวทันที</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
                 <iframe id="htmlIframe" class="w-full h-full border-none bg-white min-h-[500px]" sandbox="allow-scripts allow-same-origin allow-modals allow-forms"></iframe>
             </div>
         </div>
@@ -195,13 +223,13 @@
 
     </main>
 
-    <!-- True Fullscreen Browser View Modal -->
     <div id="trueFullscreenModal" class="fixed inset-0 bg-gray-950 z-50 hidden flex-col w-screen h-screen">
-        <div class="absolute top-4 right-4 z-50">
+        <div class="absolute top-3 right-3 z-50">
+            <!-- Small 50% transparent white cross button -->
             <button onclick="closeTrueFullscreenPreview()" 
-                    title="ออกจากหน้าจอเต็มจอ"
-                    class="w-8 h-8 rounded-full bg-white/20 hover:bg-white/40 text-white/50 hover:text-white transition flex items-center justify-center backdrop-blur-sm border border-white/10 active:scale-95 shadow-lg">
-                <i class="fa-solid fa-xmark text-sm"></i>
+                    title="ปิดหน้าจอเต็มจอ"
+                    class="w-7 h-7 rounded-full bg-white/20 hover:bg-white/40 text-white/50 hover:text-white transition flex items-center justify-center backdrop-blur-sm border border-white/10 active:scale-95 shadow">
+                <i class="fa-solid fa-xmark text-xs"></i>
             </button>
         </div>
         <div class="flex-1 w-full h-full bg-white relative overflow-y-auto">
@@ -238,12 +266,6 @@
         </div>
     </div>
 
-    <!-- Toast Notification Box -->
-    <div id="toast" class="fixed bottom-4 right-4 translate-y-20 opacity-0 transition-all duration-300 bg-gray-800 border border-gray-700 text-gray-100 px-4 py-2.5 rounded-xl shadow-2xl flex items-center space-x-2.5 z-50 pointer-events-none">
-        <i id="toastIcon" class="fa-solid fa-circle-check text-emerald-400 text-sm"></i>
-        <span id="toastMessage" class="text-xs font-medium">แจ้งเตือนสำเร็จ</span>
-    </div>
-
     <!-- Paste HTML Code Modal -->
     <div id="pasteModal" class="fixed inset-0 bg-gray-950/80 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
         <div class="bg-gray-900 border border-gray-800 w-full max-w-lg rounded-2xl shadow-2xl flex flex-col overflow-hidden">
@@ -274,122 +296,35 @@
         </div>
     </div>
 
+    <!-- Toast Notification Box -->
+    <div id="toast" class="fixed bottom-4 right-4 translate-y-20 opacity-0 transition-all duration-300 bg-gray-800 border border-gray-700 text-gray-100 px-4 py-2.5 rounded-xl shadow-2xl flex items-center space-x-2.5 z-50 pointer-events-none">
+        <i id="toastIcon" class="fa-solid fa-circle-check text-emerald-400 text-sm"></i>
+        <span id="toastMessage" class="text-xs font-medium">แจ้งเตือนสำเร็จ</span>
+    </div>
+
     <script>
         let originalFileName = "";
         let favoritesList = [];
+        let hasLoadedFile = false;
 
         const defaultCode = `<!DOCTYPE html>
 <html lang="th">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>เริ่มต้นใช้งาน HTML Offline</title>
+    <title>ยินดีต้อนรับ</title>
     <style>
-        body {
-            font-family: 'Prompt', sans-serif;
-            background: linear-gradient(135deg, #030712 0%, #0f172a 100%);
-            color: white;
-            min-height: 100vh;
-            margin: 0;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 20px;
-        }
-        .container {
-            max-width: 440px;
-            width: 100%;
-            text-align: center;
-        }
-        h1 { color: #f8fafc; font-size: 20px; margin-bottom: 8px; font-weight: 600; }
-        p { color: #94a3b8; font-size: 13px; line-height: 1.6; margin-bottom: 24px; }
-        .grid-options {
-            display: grid;
-            grid-template-columns: 1fr;
-            gap: 16px;
-        }
-        .card-box {
-            background: rgba(15, 23, 42, 0.85);
-            backdrop-filter: blur(12px);
-            border: 2px dashed rgba(99, 102, 241, 0.4);
-            padding: 24px 20px;
-            border-radius: 20px;
-            cursor: pointer;
-            transition: all 0.25s ease;
-            box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.6);
-        }
-        .card-box:hover {
-            background: rgba(30, 27, 75, 0.9);
-            border-color: #6366f1;
-            transform: translateY(-2px);
-            box-shadow: 0 25px 50px -12px rgba(79, 70, 229, 0.3);
-        }
-        .icon-circle {
-            width: 56px;
-            height: 56px;
-            background: rgba(99, 102, 241, 0.15);
-            border: 1px solid rgba(99, 102, 241, 0.3);
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            margin: 0 auto 14px auto;
-            color: #818cf8;
-            font-size: 22px;
-            transition: transform 0.2s;
-        }
-        .card-box:hover .icon-circle {
-            transform: scale(1.08);
-        }
-        .card-title {
-            font-size: 15px;
-            font-weight: 600;
-            color: #f1f5f9;
-            margin-bottom: 4px;
-        }
-        .card-desc {
-            font-size: 11px;
-            color: #94a3b8;
-            margin: 0;
-        }
+        body { font-family: 'Prompt', sans-serif; background: #0f172a; color: white; display: flex; align-items: center; justify-content: center; height: 100vh; margin: 0; text-align: center; }
+        .box { padding: 30px; background: #1e293b; border-radius: 16px; box-shadow: 0 10px 25px rgba(0,0,0,0.5); border: 1px solid #334155; }
+        h1 { color: #38bdf8; font-size: 22px; margin-bottom: 10px; }
+        p { color: #94a3b8; font-size: 13px; }
     </style>
 </head>
 <body>
-    <div class="container">
-        <h1>เลือกวิธีเริ่มต้นใช้งาน</h1>
-        <p>เลือกเปิดไฟล์ HTML จากเครื่อง หรือวางโค้ดที่คุณมีเพื่อพรีวิวและแก้ไขได้ทันที</p>
-        
-        <div class="grid-options">
-            <div class="card-box" onclick="triggerFilePicker()">
-                <div class="icon-circle">📂</div>
-                <div class="card-title">เปิดไฟล์ HTML ในเครื่อง</div>
-                <p class="card-desc">เลือกไฟล์ .html จากคอมพิวเตอร์หรือมือถือของคุณ</p>
-            </div>
-
-            <div class="card-box" onclick="triggerPasteModal()" style="border-color: rgba(16, 185, 129, 0.4);">
-                <div class="icon-circle" style="background: rgba(16, 185, 129, 0.15); border-color: rgba(16, 185, 129, 0.3); color: #34d399;">📋</div>
-                <div class="card-title">วางโค้ด HTML</div>
-                <p class="card-desc">คัดลอกโค้ดมาวางเพื่อพรีวิวหน้าเว็บทันที</p>
-            </div>
-        </div>
+    <div class="box">
+        <h1>พรีวิวสำเร็จ!</h1>
+        <p>พร้อมใช้งานออฟไลน์แล้วครับ</p>
     </div>
-
-    <script>
-        function triggerFilePicker() {
-            try {
-                window.parent.document.getElementById('fileInput').click();
-            } catch(e) {
-                console.error(e);
-            }
-        }
-        function triggerPasteModal() {
-            try {
-                window.parent.openPasteModal();
-            } catch(e) {
-                console.error(e);
-            }
-        }
-    </script>
 </body>
 </html>`;
 
@@ -427,6 +362,7 @@
                 document.getElementById('codeTextarea').value = e.target.result;
                 onCodeChange();
                 checkIfFavorite();
+                hideWelcomeScreen();
                 showToast(`โหลดไฟล์ "${originalFileName}" สำเร็จ`, 'success');
             };
             reader.readAsText(file);
@@ -456,18 +392,25 @@
             onCodeChange();
             checkIfFavorite();
             closePasteModal();
+            hideWelcomeScreen();
             showToast('โหลดโค้ดที่วางสำเร็จ', 'success');
+        }
+
+        function hideWelcomeScreen() {
+            hasLoadedFile = true;
+            const overlay = document.getElementById('welcomeOverlay');
+            if (overlay) overlay.style.display = 'none';
         }
 
         function updateFileNameDisplay() {
             const el = document.getElementById('currentFileName');
             if (originalFileName && originalFileName.trim() !== "") {
                 el.textContent = originalFileName;
-                el.className = "text-xs font-semibold text-indigo-400 truncate max-w-[120px] sm:max-w-[200px]";
+                el.className = "text-xs font-semibold text-indigo-400 truncate max-w-[100px] sm:max-w-[160px]";
                 document.getElementById('fileStatusText').textContent = "โหลดไฟล์เรียบร้อย";
             } else {
                 el.textContent = "ยังไม่ได้เลือกไฟล์";
-                el.className = "text-xs font-semibold text-gray-200 truncate max-w-[120px] sm:max-w-[200px]";
+                el.className = "text-xs font-semibold text-gray-200 truncate max-w-[100px] sm:max-w-[160px]";
                 document.getElementById('fileStatusText').textContent = "ออฟไลน์ 100%";
             }
         }
@@ -503,7 +446,6 @@
             iframe.srcdoc = code;
             modal.classList.remove('hidden');
             modal.classList.add('flex');
-            showToast('เปิดหน้าจอเต็มรูปแบบเสร็จสิ้น', 'success');
         }
 
         function closeTrueFullscreenPreview() {
@@ -519,14 +461,14 @@
             const codePane = document.getElementById('codePane');
 
             if (mode === 'preview') {
-                btnPreview.className = "px-3 py-1 rounded-lg text-xs font-medium transition bg-indigo-600 text-white shadow flex items-center gap-1.5";
-                btnCode.className = "px-3 py-1 rounded-lg text-xs font-medium transition text-gray-400 hover:text-gray-200 flex items-center gap-1.5";
+                btnPreview.className = "px-2.5 py-1 rounded-lg text-xs font-medium transition bg-indigo-600 text-white shadow flex items-center gap-1";
+                btnCode.className = "px-2.5 py-1 rounded-lg text-xs font-medium transition text-gray-400 hover:text-gray-200 flex items-center gap-1";
                 previewPane.classList.remove('hidden');
                 codePane.classList.add('hidden');
                 updatePreview();
             } else {
-                btnCode.className = "px-3 py-1 rounded-lg text-xs font-medium transition bg-indigo-600 text-white shadow flex items-center gap-1.5";
-                btnPreview.className = "px-3 py-1 rounded-lg text-xs font-medium transition text-gray-400 hover:text-gray-200 flex items-center gap-1.5";
+                btnCode.className = "px-2.5 py-1 rounded-lg text-xs font-medium transition bg-indigo-600 text-white shadow flex items-center gap-1";
+                btnPreview.className = "px-2.5 py-1 rounded-lg text-xs font-medium transition text-gray-400 hover:text-gray-200 flex items-center gap-1";
                 codePane.classList.remove('hidden');
                 previewPane.classList.add('hidden');
             }
@@ -557,7 +499,7 @@
 
         function loadFavorites() {
             try {
-                const data = localStorage.getItem('html_hub_favorites_v2');
+                const data = localStorage.getItem('html_hub_favorites_v4');
                 favoritesList = data ? JSON.parse(data) : [];
             } catch(e) {
                 favoritesList = [];
@@ -568,7 +510,7 @@
 
         function saveFavorites() {
             try {
-                localStorage.setItem('html_hub_favorites_v2', JSON.stringify(favoritesList));
+                localStorage.setItem('html_hub_favorites_v4', JSON.stringify(favoritesList));
             } catch(e) {}
             renderFavoritesList();
             checkIfFavorite();
@@ -632,6 +574,7 @@
             updateFileNameDisplay();
             onCodeChange();
             checkIfFavorite();
+            hideWelcomeScreen();
             toggleFavoritesDrawer();
             showToast(`เรียกไฟล์โปรด "${item.name}" สำเร็จ`, 'success');
         }
