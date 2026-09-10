@@ -112,6 +112,14 @@
                 <span class="hidden md:inline">เปิดไฟล์</span>
             </button>
 
+            <!-- Paste Code Button -->
+            <button onclick="openPasteModal()" 
+                    title="วางโค้ด HTML"
+                    class="bg-gray-800 hover:bg-gray-700 text-gray-200 border border-gray-700 px-2.5 py-1.5 rounded-lg text-xs font-medium transition flex items-center gap-1.5 active:scale-95">
+                <i class="fa-solid fa-paste text-emerald-400"></i>
+                <span class="hidden md:inline">วางโค้ด</span>
+            </button>
+
             <!-- Favorites Drawer Button -->
             <button onclick="toggleFavoritesDrawer()" 
                     title="รายการโปรด"
@@ -215,9 +223,14 @@
                     <span>บรรทัด: <strong id="statLines" class="text-gray-200">1</strong></span>
                     <span>อักขระ: <strong id="statChars" class="text-gray-200">0</strong></span>
                 </div>
-                <button onclick="copyCode()" class="text-indigo-400 hover:text-indigo-300 transition flex items-center gap-1">
-                    <i class="fa-solid fa-copy"></i> คัดลอกโค้ดทั้งหมด
-                </button>
+                <div class="flex items-center space-x-3">
+                    <button onclick="clearCode()" class="text-rose-400 hover:text-rose-300 transition flex items-center gap-1">
+                        <i class="fa-solid fa-trash-can"></i> ล้างโค้ด
+                    </button>
+                    <button onclick="copyCode()" class="text-indigo-400 hover:text-indigo-300 transition flex items-center gap-1">
+                        <i class="fa-solid fa-copy"></i> คัดลอกโค้ดทั้งหมด
+                    </button>
+                </div>
             </div>
         </div>
 
@@ -658,6 +671,15 @@
             }, 100);
 
             showToast(`บันทึกไฟล์ "${saveName}" เรียบร้อย`, 'success');
+        }
+
+        function clearCode() {
+            document.getElementById('codeTextarea').value = '';
+            originalFileName = '';
+            updateFileNameDisplay();
+            onCodeChange();
+            checkIfFavorite();
+            showToast('ล้างโค้ดทั้งหมดเรียบร้อยแล้ว', 'success');
         }
 
         function copyCode() {
