@@ -65,6 +65,11 @@
             white-space: pre;
             overflow: auto;
         }
+        
+        /* สไตล์ปุ่มลอยสำหรับออกจากโหมดเต็มจอ */
+        :fullscreen #exitFullscreenFloatingBtn {
+            display: flex !important;
+        }
     </style>
 </head>
 <body class="bg-gray-950 text-gray-100 h-screen w-screen overflow-hidden flex flex-col justify-between antialiased selection:bg-indigo-600 selection:text-white">
@@ -159,16 +164,16 @@
                     <button onclick="refreshPreview()" title="รีเฟรช" class="text-gray-400 hover:text-white px-2 py-1 rounded transition text-[11px]">
                         <i class="fa-solid fa-rotate-right"></i> รีเฟรช
                     </button>
-                    <button onclick="openTrueFullscreenPreview()" 
+                    <button onclick="toggleTrueFullscreenPreview()" 
                             class="bg-indigo-600 hover:bg-indigo-500 text-white px-3 py-1 rounded-lg font-medium shadow flex items-center gap-1.5 transition active:scale-95 text-[11px]">
-                        <i class="fa-solid fa-expand"></i>
-                        <span>เปิดเต็มจอแบบเบราว์เซอร์</span>
+                        <i id="fullscreenBtnIcon" class="fa-solid fa-expand"></i>
+                        <span id="fullscreenBtnText">เปิดเต็มจอแบบเบราว์เซอร์</span>
                     </button>
                 </div>
             </div>
 
             <!-- Scrollable Iframe Container / Welcome State -->
-            <div class="flex-1 w-full bg-white overflow-y-auto relative flex flex-col">
+            <div id="iframeWrapper" class="flex-1 w-full bg-white overflow-y-auto relative flex flex-col">
                 <!-- Welcome Screen Overlay with 2 Choice Cards -->
                 <div id="welcomeOverlay" class="absolute inset-0 bg-gray-950 flex flex-col items-center justify-center p-4 z-10 text-center">
                     <div class="max-w-md w-full bg-gray-900 border border-gray-800 p-6 rounded-2xl shadow-2xl flex flex-col items-center">
@@ -201,6 +206,14 @@
                         </div>
                     </div>
                 </div>
+
+                <!-- Floating Exit Fullscreen Button (จะแสดงเฉพาะตอนเข้าสู่โหมด Native Fullscreen) -->
+                <button id="exitFullscreenFloatingBtn" 
+                        onclick="toggleTrueFullscreenPreview()" 
+                        title="ออกจากโหมดเต็มจอ"
+                        class="hidden fixed top-4 right-4 z-50 w-9 h-9 rounded-full bg-gray-900/80 hover:bg-gray-900 text-white transition items-center justify-center backdrop-blur-md border border-gray-700 active:scale-95 shadow-xl">
+                    <i class="fa-solid fa-compress text-sm"></i>
+                </button>
 
                 <iframe id="htmlIframe" class="w-full h-full border-none bg-white min-h-[500px]" sandbox="allow-scripts allow-same-origin allow-modals allow-forms"></iframe>
             </div>
@@ -235,20 +248,6 @@
         </div>
 
     </main>
-
-    <div id="trueFullscreenModal" class="fixed inset-0 bg-gray-950 z-50 hidden flex-col w-screen h-screen">
-        <div class="absolute top-3 right-3 z-50">
-            <!-- Small 50% transparent white cross button -->
-            <button onclick="closeTrueFullscreenPreview()" 
-                    title="ปิดหน้าจอเต็มจอ"
-                    class="w-7 h-7 rounded-full bg-white/20 hover:bg-white/40 text-white/50 hover:text-white transition flex items-center justify-center backdrop-blur-sm border border-white/10 active:scale-95 shadow">
-                <i class="fa-solid fa-xmark text-xs"></i>
-            </button>
-        </div>
-        <div class="flex-1 w-full h-full bg-white relative overflow-y-auto">
-            <iframe id="fullscreenIframe" class="w-full h-full border-none bg-white min-h-screen" sandbox="allow-scripts allow-same-origin allow-modals allow-forms"></iframe>
-        </div>
-    </div>
 
     <!-- Favorites Drawer Modal -->
     <div id="favDrawerOverlay" onclick="toggleFavoritesDrawer()" class="fixed inset-0 bg-gray-950/70 backdrop-blur-sm z-40 hidden transition-opacity"></div>
@@ -361,7 +360,26 @@
             });
 
             setupDragAndDrop();
+
+            // ตรวจจับการเข้า-ออกจากโหมดเต็มจอของเบราว์เซอร์ เพื่ออัปเดตข้อความและไอคอนปุ่ม
+            document.addEventListener('fullscreenchange', handleFullscreenChange);
+            document.addEventListener('webkitfullscreenchange', handleFullscreenChange);
+            document.addEventListener('mozfullscreenchange', handleFullscreenChange);
+            document.addEventListener('MSFullscreenChange', handleFullscreenChange);
         };
+
+        function handleFullscreenChange() {
+            const isFS = !!(document.fullscreenElement || document.webkitFullscreenElement || document.mozFullScreenElement || document.msFullscreenElement);
+            const icon = document.getElementById('fullscreenBtnIcon');
+            const text = document.getElementById('fullscreenBtnText');
+            if (isFS) {
+                if (icon) icon.className = "fa-solid fa-compress";
+                if (text) text.textContent = "ออกจากเต็มจอ";
+            } else {
+                if (icon) icon.className = "fa-solid fa-expand";
+                if (text) text.textContent = "เปิดเต็มจอแบบเบราว์เซอร์";
+            }
+        }
 
         function handleFileSelect(event) {
             const file = event.target.files[0];
@@ -448,23 +466,34 @@
             showToast('รีเฟรชหน้าพรีวิวแล้ว', 'info');
         }
 
-        function openTrueFullscreenPreview() {
+        // สลับโหมดเต็มจอโดยไม่สร้าง Iframe ใหม่ เพื่อรักษาสถานะข้อมูลภายในฟอร์มที่กำลังกรอก
+        function toggleTrueFullscreenPreview() {
             const code = document.getElementById('codeTextarea').value;
             if (!code.trim()) {
                 showToast('ไม่มีเนื้อหา HTML ให้พรีวิว', 'error');
                 return;
             }
-            const modal = document.getElementById('trueFullscreenModal');
-            const iframe = document.getElementById('fullscreenIframe');
-            iframe.srcdoc = code;
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-        }
 
-        function closeTrueFullscreenPreview() {
-            const modal = document.getElementById('trueFullscreenModal');
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
+            const wrapper = document.getElementById('iframeWrapper');
+            const isFS = !!(document.fullscreenElement || document.webkitFullscreenElement || document.mozFullScreenElement || document.msFullscreenElement);
+
+            if (!isFS) {
+                if (wrapper.requestFullscreen) {
+                    wrapper.requestFullscreen();
+                } else if (wrapper.webkitRequestFullscreen) {
+                    wrapper.webkitRequestFullscreen();
+                } else if (wrapper.msRequestFullscreen) {
+                    wrapper.msRequestFullscreen();
+                }
+            } else {
+                if (document.exitFullscreen) {
+                    document.exitFullscreen();
+                } else if (document.webkitExitFullscreen) {
+                    document.webkitExitFullscreen();
+                } else if (document.msExitFullscreen) {
+                    document.msExitFullscreen();
+                }
+            }
         }
 
         function switchMainMode(mode) {
@@ -478,7 +507,6 @@
                 btnCode.className = "px-2.5 py-1 rounded-lg text-xs font-medium transition text-gray-400 hover:text-gray-200 flex items-center gap-1";
                 previewPane.classList.remove('hidden');
                 codePane.classList.add('hidden');
-                updatePreview();
             } else {
                 btnCode.className = "px-2.5 py-1 rounded-lg text-xs font-medium transition bg-indigo-600 text-white shadow flex items-center gap-1";
                 btnPreview.className = "px-2.5 py-1 rounded-lg text-xs font-medium transition text-gray-400 hover:text-gray-200 flex items-center gap-1";
