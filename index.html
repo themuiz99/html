@@ -70,6 +70,18 @@
         :fullscreen #exitFullscreenFloatingBtn {
             display: flex !important;
         }
+
+        /* บังคับล็อคเลย์เอาต์แนวตั้ง แม้ว่าจะหมุนหน้าจอเป็นแนวนอน */
+        @media screen and (orientation: landscape) {
+            body {
+                max-width: 450px !important;
+                height: 100vh !important;
+                margin: 0 auto !important;
+                border-left: 1px solid #1f2937;
+                border-right: 1px solid #1f2937;
+                box-shadow: 0 0 50px rgba(0,0,0,0.8);
+            }
+        }
     </style>
 </head>
 <body class="bg-gray-950 text-gray-100 h-screen w-screen overflow-hidden flex flex-col justify-between antialiased selection:bg-indigo-600 selection:text-white">
