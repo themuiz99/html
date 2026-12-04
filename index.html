@@ -482,7 +482,7 @@
             document.getElementById('pasteModal').classList.remove('hidden');
             document.getElementById('pasteModal').classList.add('flex');
             document.getElementById('pasteCodeTextarea').value = "";
-            document.getElementById('pasteCodeTextarea').focus();
+            // นำโฟกัสออกเพื่อไม่ให้แป้นพิมพ์มือถือเด้งอัตโนมัติ
             pushHistoryState('modal');
         }
 
